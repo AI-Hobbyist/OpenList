@@ -102,7 +102,8 @@ func TestModelScopeDownloads(t *testing.T) {
 				}
 				resp.Body.Close()
 				u, err := resp.Location()
-				if resp.StatusCode != 302 || err != nil || u.Host != "modelscope.cn" || u.Query().Get("FilePath") != name || len(u.Query()) != 2 || !strings.Contains(resp.Header.Get("Cache-Control"), "no-store") {
+				want := "https://modelscope.cn/" + repo.kind + "s/" + repo.id + "/resolve/master/" + name
+				if resp.StatusCode != 302 || err != nil || u.String() != want || !strings.Contains(resp.Header.Get("Cache-Control"), "no-store") {
 					t.Fatal(resp.StatusCode, err)
 				}
 				client := http.Client{Timeout: 2 * time.Minute}

@@ -127,6 +127,7 @@ func (d *ModelScope) Link(_ context.Context, file model.Obj, _ model.LinkArgs) (
 	if file.IsDir() || file.GetPath() == d.RootFolderPath {
 		return nil, errors.New("expected a repository file")
 	}
-	q := url.Values{"Revision": {d.branch}, "FilePath": {p}}
-	return &model.Link{URL: d.repoURL + "?" + q.Encode()}, nil
+	// Keep the filename in the URL when the response omits Content-Disposition.
+	base := "https://modelscope.cn/" + d.RepoType + "s/" + d.RepoID + "/resolve/"
+	return &model.Link{URL: base + url.PathEscape(d.branch) + "/" + (&url.URL{Path: p}).EscapedPath()}, nil
 }

@@ -65,6 +65,18 @@ func TestEmptyAndInvalidListings(t *testing.T) {
 	}
 }
 
+func TestModelDownloadFilename(t *testing.T) {
+	d := ModelScope{Addition: Addition{RepoType: "model", RepoID: "owner/model", RootPath: driver.RootPath{RootFolderPath: "/"}}, branch: "master"}
+	file := &model.Object{Path: "/voices/voice #1.zip"}
+	link, err := d.Link(t.Context(), file, model.LinkArgs{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if link.URL != "https://modelscope.cn/models/owner/model/resolve/master/voices/voice%20%231.zip" {
+		t.Fatal(link.URL)
+	}
+}
+
 func TestDatasetPages(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
@@ -81,7 +93,7 @@ func TestDatasetPages(t *testing.T) {
 		}
 	}))
 	defer server.Close()
-	d := ModelScope{Addition: Addition{RepoType: "dataset", RootPath: driver.RootPath{RootFolderPath: "/子"}}, client: server.Client(), repoURL: server.URL, branch: "v+"}
+	d := ModelScope{Addition: Addition{RepoType: "dataset", RepoID: "owner/data", RootPath: driver.RootPath{RootFolderPath: "/子"}}, client: server.Client(), repoURL: server.URL, branch: "v+"}
 	files, err := d.list(t.Context(), "/子")
 	if err != nil || len(files) != 2 || !files[0].IsDir() || files[1].GetSize() != 4 {
 		t.Fatal(files, err)
@@ -91,7 +103,7 @@ func TestDatasetPages(t *testing.T) {
 		t.Fatal(err)
 	}
 	u, err := url.Parse(link.URL)
-	if err != nil || u.Query().Get("FilePath") != "子/文 +%#" || u.Query().Get("Revision") != "v+" {
+	if err != nil || u.Path != "/datasets/owner/data/resolve/v+/子/文 +%#" || u.RawQuery != "" || u.Fragment != "" {
 		t.Fatal(link.URL)
 	}
 	for _, p := range []string{"/子2/a", "/子/../x", "/子/a\\b"} {
