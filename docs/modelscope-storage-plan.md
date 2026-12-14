@@ -1,6 +1,8 @@
 # ModelScope 可选存储接入计划书
 
-**状态：设计待验证。** 首版目标是让管理员在 OpenList 的「添加存储」中选择 ModelScope，将一个模型仓库或数据集仓库挂载为只读目录。公开仓库填写仓库标识即可浏览，私有仓库由服务端使用管理员配置的令牌访问。用户点击下载后，OpenList 返回 HTTP 302，文件由 ModelScope 或其对象存储直接传给客户端。
+**持续目标（2026-12-14）** 在 OpenList 添加存储时用下拉框选择 model 或 dataset，以原生 Go 只读挂载公开仓库，构建与运行均无需 Python。下载首跳 302，正文由上游直传。用户确认本轮跳过私有仓库，下文涉及令牌和私有签名的内容留待后续，暂不提供令牌配置。
+
+**阶段 1 · 公开接口 PASS** 匿名 GET 验证 Qwen/Qwen2.5-0.5B 与 AI-ModelScope/alpaca-gpt4-data-zh。两者 Git HTTP info/refs 的 symref 均指向 master。数据集省略版本返回业务码 10020000400，指定版本后 PageSize=1 返回 Data.Files 一项及 TotalCount=5。模型 README.md、model.safetensors 请求字节 0–15 均为 206。数据集 README.md 返回 200 全文，train.csv 经 302 到 cdn-lfs-cn-1.modelscope.cn 后返回 206。跨网络及签名有效期未验证。私有验证 SKIPPED。
 
 **优先验证私有文件下载。** 客户端跟随 302 时无法继承 OpenList 服务端使用的认证头。如果上游只返回需鉴权的文件流，且没有可独立访问的临时下载地址，该类文件就无法满足纯 302 要求。先分别验证普通 Git 文件与 LFS 大文件，再决定能否发布完整支持。
 
