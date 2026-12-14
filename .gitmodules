@@ -1,0 +1,3 @@
+[submodule "references/modelscope"]
+	path = references/modelscope
+	url = https://github.com/AI-Hobbyist/modelscope.git
