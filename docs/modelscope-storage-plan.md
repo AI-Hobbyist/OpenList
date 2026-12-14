@@ -4,7 +4,18 @@
 
 **阶段 1 · 公开接口 PASS** 匿名 GET 验证 Qwen/Qwen2.5-0.5B 与 AI-ModelScope/alpaca-gpt4-data-zh。两者 Git HTTP info/refs 的 symref 均指向 master。数据集省略版本返回业务码 10020000400，指定版本后 PageSize=1 返回 Data.Files 一项及 TotalCount=5。模型 README.md、model.safetensors 请求字节 0–15 均为 206。数据集 README.md 返回 200 全文，train.csv 经 302 到 cdn-lfs-cn-1.modelscope.cn 后返回 206。跨网络及签名有效期未验证。私有验证 SKIPPED。
 
-**优先验证私有文件下载。** 客户端跟随 302 时无法继承 OpenList 服务端使用的认证头。如果上游只返回需鉴权的文件流，且没有可独立访问的临时下载地址，该类文件就无法满足纯 302 要求。先分别验证普通 Git 文件与 LFS 大文件，再决定能否发布完整支持。
+## 当前版本使用方法
+
+在「管理 → 存储 → 添加」选择 ModelScope。每个挂载选一种仓库类型，版本留空自动读取默认分支。根目录使用以 / 开头的仓库内路径。以下示例可以同时使用。
+
+| 挂载路径 | repo_type | repo_id | root_folder_path |
+| --- | --- | --- | --- |
+| /模型 | model | BAAI/bge-m3 | / |
+| /训练集 | dataset | AI-ModelScope/alpaca-gpt4-data-zh | / |
+
+只支持匿名可读仓库。启用存储签名可限制通过 OpenList 获取链接，公开源文件仍可直接访问。客户端须能访问 ModelScope 及其 CDN。标准下载不经过 Web 代理，也不转发客户端查询参数，强制代理入口返回 403。是否支持续传取决于上游文件响应。禁用挂载即可停止通过 OpenList 提供该目录。
+
+**后续私有仓库验证（本轮跳过）。** 客户端跟随 302 时无法继承 OpenList 服务端使用的认证头。如果上游只返回需鉴权的文件流，且没有可独立访问的临时下载地址，该类文件就无法满足纯 302 要求。
 
 ## 一、挂载方式
 
@@ -116,4 +127,7 @@ git clone --branch main --recurse-submodules https://github.com/AI-Hobbyist/Open
 | 兼容性 | 代理扩展名、查询参数转发及并发下载均有回归覆盖，未配置 ModelScope 的实例行为不变 |
 
 发布时附挂载示例、权限说明及已验证的文件类型。回滚时禁用对应挂载并清理缓存，不修改上游仓库。
+
 阶段 2 · PASS（公开仓库）。Go 驱动实测上述两个仓库自动解析分支，并验证 BAAI/bge-m3 的 master 分支 /1_Pooling 子目录。空数组表示空目录，实测不存在的模型目录返回 Files=null，按错误处理。
+
+阶段 3 · PASS（公开仓库）。通过本机 HTTP 服务、实际签名中间件和下载处理器并发请求上述挂载示例中的两个 README.md、colbert_linear.pt 和 train.csv。四个首跳均为 302，独立匿名客户端读到的字节数和 SHA-256 均匹配，两个 LFS 文件均正确返回 206 和 16 字节。启用签名后无签名请求返回 401 且无 Location，强制代理返回 403。验证方式为设置 MODELSCOPE_LIVE=1 后运行驱动和处理器的公开仓库测试。管理页视觉检查和跨网络验证为 MANUAL/PENDING。

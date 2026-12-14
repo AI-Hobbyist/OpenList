@@ -24,7 +24,10 @@ type ModelScope struct {
 }
 
 func (d *ModelScope) Config() driver.Config {
-	return driver.Config{Name: "ModelScope", DefaultRoot: "/", NoUpload: true, NoCache: true, CheckStatus: true}
+	return driver.Config{
+		Name: "ModelScope", DefaultRoot: "/", NoUpload: true,
+		NoCache: true, CheckStatus: true, DirectOnly: true,
+	}
 }
 func (d *ModelScope) GetAddition() driver.Additional { return &d.Addition }
 func (d *ModelScope) Drop(context.Context) error     { return nil }

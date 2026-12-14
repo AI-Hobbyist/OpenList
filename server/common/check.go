@@ -104,6 +104,9 @@ func MetaCoversPath(metaPath, reqPath string, applyToSubFolder bool) bool {
 // 2. storage.WebProxy
 // 3. proxy_types
 func ShouldProxy(storage driver.Driver, filename string) bool {
+	if storage.Config().DirectOnly {
+		return false
+	}
 	if storage.Config().MustProxy() || storage.GetStorage().WebProxy {
 		return true
 	}

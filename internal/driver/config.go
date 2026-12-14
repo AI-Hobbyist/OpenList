@@ -4,8 +4,10 @@ type Config struct {
 	Name      string `json:"name"`
 	LocalSort bool   `json:"local_sort"`
 	OnlyProxy bool   `json:"only_proxy"`
-	NoCache   bool   `json:"no_cache"`
-	NoUpload  bool   `json:"no_upload"`
+	// DirectOnly requires an unmodified redirect for HTTP downloads.
+	DirectOnly bool `json:"-"`
+	NoCache    bool `json:"no_cache"`
+	NoUpload   bool `json:"no_upload"`
 	// if need get message from user, such as validate code
 	NeedMs      bool   `json:"need_ms"`
 	DefaultRoot string `json:"default_root"`

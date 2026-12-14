@@ -39,7 +39,7 @@ func Down(c *gin.Context) {
 			common.ErrorPage(c, err, 500)
 			return
 		}
-		redirect(c, link)
+		redirectDownload(c, link, !storage.Config().DirectOnly)
 	}
 }
 
@@ -52,6 +52,10 @@ func Proxy(c *gin.Context) {
 		return
 	}
 	// 支持 ?force 参数强制代理（用于媒体库等需要 JS 加载文件内容的场景，避免 CORS 问题）
+	if storage.Config().DirectOnly {
+		c.AbortWithStatus(403)
+		return
+	}
 	_, forceProxy := c.GetQuery("force")
 	if forceProxy || canProxy(storage, filename) {
 		if _, ok := c.GetQuery("d"); !ok {
@@ -76,11 +80,15 @@ func Proxy(c *gin.Context) {
 }
 
 func redirect(c *gin.Context, link *model.Link) {
+	redirectDownload(c, link, true)
+}
+
+func redirectDownload(c *gin.Context, link *model.Link, allowParams bool) {
 	defer link.Close()
 	var err error
 	c.Header("Referrer-Policy", "no-referrer")
 	c.Header("Cache-Control", "max-age=0, no-cache, no-store, must-revalidate")
-	if setting.GetBool(conf.ForwardDirectLinkParams) {
+	if allowParams && setting.GetBool(conf.ForwardDirectLinkParams) {
 		query := c.Request.URL.Query()
 		for _, v := range conf.SlicesMap[conf.IgnoreDirectLinkParams] {
 			query.Del(v)
