@@ -116,3 +116,4 @@ git clone --branch main --recurse-submodules https://github.com/AI-Hobbyist/Open
 | 兼容性 | 代理扩展名、查询参数转发及并发下载均有回归覆盖，未配置 ModelScope 的实例行为不变 |
 
 发布时附挂载示例、权限说明及已验证的文件类型。回滚时禁用对应挂载并清理缓存，不修改上游仓库。
+阶段 2 · PASS（公开仓库）。Go 驱动实测上述两个仓库自动解析分支，并验证 BAAI/bge-m3 的 master 分支 /1_Pooling 子目录。空数组表示空目录，实测不存在的模型目录返回 Files=null，按错误处理。
